@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeType // Bento</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* FIXED SYNTAX HERE */
+            --bg-color: #F2F2F7;
+            --text-dark: #111827;
+            --text-light: #6B7280;
+            
+            --bento-yellow: #FDE047;
+            --bento-purple: #E9D5FF;
+            --bento-mint: #A7F3D0;
+            --bento-blue: #BAE6FD;
+            --bento-peach: #FFDDBB;
+            --bento-white: #FFFFFF;
+            --bento-dark: #1F2937;
+            
+            --radius-lg: 32px;
+            --radius-md: 20px;
+            --radius-sm: 12px;
+            
+            --shadow-bento: 0 4px 20px rgba(0, 0, 0, 0.04);
+            --transition-bounce: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            padding: 2rem 1rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1, h2, h3, h4 { font-family: 'Outfit', sans-serif; }
+        
+        .container { width: 100%; max-width: 1200px; margin: 0 auto; }
+
+        /* --- Header --- */
+        header { text-align: center; margin-bottom: 2rem; }
+        header h1 { font-size: 3rem; font-weight: 900; color: var(--bento-dark); letter-spacing: -0.03em; }
+        header p { font-size: 1.1rem; color: var(--text-light); font-weight: 600; text-transform: uppercase; letter-spacing: 2px; }
+
+        /* --- Base Bento Box --- */
+        .bento-box {
+            background: var(--bento-white);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-bento);
+            transition: var(--transition-bounce);
+        }
+
+        /* --- Views & Animations --- */
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Welcome & Quiz Views --- */
+        #welcome-view, #quiz-view { max-width: 600px; margin: 0 auto; text-align: center; }
+        #welcome-view { background: var(--bento-yellow); padding: 4rem 2rem; }
+        #welcome-view h2 { font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; line-height: 1.1; }
+        
+        .btn-action {
+            background: var(--bento-dark);
+            color: #FFF;
+            border: none;
+            padding: 1.2rem 2.5rem;
+            border-radius: 50px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-bounce);
+            margin-top: 1rem;
+        }
+        .btn-action:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 20px rgba(31, 41, 55, 0.2); }
+        .btn-action:active { transform: translateY(0) scale(0.95); }
+
+        /* --- Quiz UI --- */
+        .progress-bar-container { width: 100%; height: 12px; background: #F3F4F6; border-radius: 20px; margin-bottom: 2rem; overflow: hidden; }
+        .progress-bar-fill { height: 100%; width: 0%; background: var(--bento-dark); border-radius: 20px; transition: width 0.5s ease; }
+        
+        .question-meta { font-size: 1rem; font-weight: 700; color: var(--text-light); margin-bottom: 1rem; text-transform: uppercase; }
+        .question-text { font-size: 1.8rem; font-family: 'Outfit', sans-serif; font-weight: 800; margin-bottom: 2.5rem; line-height: 1.3; color: var(--bento-dark); }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-align: left;
+            background: #F9FAFB;
+            color: var(--text-dark);
+            border: 2px solid #E5E7EB;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            margin-bottom: 1rem;
+            transition: all 0.2s ease;
+        }
+        .btn:hover:not(:disabled) { border-color: var(--bento-dark); background: #FFF; transform: translateY(-2px); }
+        .btn.selected { background: var(--bento-dark); color: #FFF; border-color: var(--bento-dark); }
+        .btn:disabled { cursor: not-allowed; opacity: 0.6; }
+
+        /* --- THE BENTO GRID (Results View) --- */
+        .bento-grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 1.5rem; }
+
+        /* Responsive Grid Spans */
+        .box-type { grid-column: span 16; background: var(--bento-yellow); text-align: center; padding: 3rem 2rem; }
+        .box-spectrum { grid-column: span 16; background: var(--bento-white); }
+        .box-guild { grid-column: span 8; background: var(--bento-purple); }
+        .box-rarity { grid-column: span 8; background: var(--bento-mint); }
+        .box-careers { grid-column: span 9; background: var(--bento-blue); }
+        .box-famous { grid-column: span 7; background: var(--bento-peach); }
+
+        @media (max-width: 768px) { .box-guild, .box-rarity, .box-careers, .box-famous { grid-column: span 16; } }
+
+        /* --- Bento Box Interiors --- */
+        .bento-label { font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: rgba(0,0,0,0.5); margin-bottom: 1.5rem; }
+        .type-badge { font-family: 'Outfit', sans-serif; font-size: 6rem; font-weight: 900; line-height: 1; color: var(--bento-dark); letter-spacing: -0.05em; margin-bottom: 0.5rem; }
+        .stat-value { font-family: 'Outfit', sans-serif; font-size: 2.5rem; font-weight: 800; line-height: 1.2; color: var(--bento-dark); }
+
+        /* Spectrum Bars */
+        .spectrum-row { margin-bottom: 1.2rem; }
+        .spectrum-row:last-child { margin-bottom: 0; }
+        .spectrum-labels { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.4rem; }
+        .spectrum-bar-bg { width: 100%; height: 16px; background: #F3F4F6; border-radius: 20px; overflow: hidden; }
+        .spectrum-bar-fill { height: 100%; background: var(--bento-dark); border-radius: 20px; width: 0%; transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+        /* --- Image List Styles --- */
+        .career-item { 
+            background: rgba(255,255,255,0.6); 
+            padding: 1rem; 
+            border-radius: var(--radius-md); 
+            margin-bottom: 0.8rem; 
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .career-img {
+            width: 70px;
+            height: 70px;
+            border-radius: var(--radius-sm);
+            object-fit: cover;
+            background: #FFF;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .career-name { font-family: 'Outfit', sans-serif; font-size: 1.2rem; font-weight: 800; margin-bottom: 0.2rem; color: var(--bento-dark); line-height: 1.1; }
+        .career-reason { font-size: 0.9rem; font-weight: 500; line-height: 1.4; color: #374151; }
+
+        .famous-item { 
+            background: rgba(255,255,255,0.6); 
+            padding: 1rem; 
+            border-radius: var(--radius-md); 
+            margin-bottom: 0.8rem; 
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .famous-img {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #FFF;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border: 3px solid #FFF;
+        }
+        .famous-name { font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--bento-dark); display: block; margin-bottom: 0.2rem; }
+        .famous-field { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; background: var(--bento-dark); color: #FFF; padding: 0.2rem 0.6rem; border-radius: 10px; display: inline-block; margin-bottom: 0.2rem; }
+        .famous-note { font-size: 0.85rem; font-weight: 500; line-height: 1.3; color: #374151; }
+
+        /* Loading Dots */
+        .loading-container { text-align: center; padding: 2rem 0; }
+        .pulse-dot { display: inline-block; width: 12px; height: 12px; background: rgba(0,0,0,0.2); border-radius: 50%; margin: 0 4px; animation: pulse 1.4s infinite ease-in-out both; }
+        .pulse-dot:nth-child(1) { animation-delay: -0.32s; }
+        .pulse-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes pulse { 0%, 80%, 100% { transform: scale(0); opacity: 0.5; } 40% { transform: scale(1); opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Persona</h1>
+            <p>Personality Architecture</p>
+        </header>
+
+        <div id="welcome-view" class="bento-box">
+            <h2>Start your psychological diagnostic.</h2>
+            <p style="font-weight: 600; color: var(--text-dark); opacity: 0.8;">16 dynamic questions. AI-generated analysis.</p>
+            <button class="btn-action" onclick="window.app.startQuiz()">Begin System Scan</button>
+        </div>
+
+        <div id="quiz-view" class="bento-box hidden">
+            <div class="progress-bar-container"><div id="progress-fill" class="progress-bar-fill"></div></div>
+            
+            <div id="loading-indicator" class="loading-container hidden">
+                <div class="pulse-dot"></div><div class="pulse-dot"></div><div class="pulse-dot"></div>
+            </div>
+            
+            <div id="question-content">
+                <div class="question-meta">Question <span id="current-q-index">1</span> / 16</div>
+                <div id="question-text" class="question-text">Initializing parameters...</div>
+                <div id="options-container"></div>
+            </div>
+        </div>
+
+        <div id="results-view" class="bento-grid hidden">
+            
+            <div class="bento-box box-type">
+                <div class="bento-label" style="margin-bottom: 0.5rem;">Primary Designation</div>
+                <div id="result-type" class="type-badge">XXXX</div>
+            </div>
+
+            <div id="stats-guild" class="bento-box box-guild">
+                <div class="bento-label">Temperament Guild</div>
+                <div class="loading-container"><div class="pulse-dot"></div><div class="pulse-dot"></div></div>
+            </div>
+            <div id="stats-rarity" class="bento-box box-rarity">
+                <div class="bento-label">Global Rarity</div>
+                <div class="loading-container"><div class="pulse-dot"></div><div class="pulse-dot"></div></div>
+            </div>
+            
+            <div class="bento-box box-spectrum">
+                <div class="bento-label">Cognitive Spectrum</div>
+                <div id="spectrum-container"></div>
+            </div>
+
+            <div class="bento-box box-careers">
+                <div class="bento-label">Strategic Paths</div>
+                <div id="career-container">
+                    <div class="loading-container"><div class="pulse-dot"></div><div class="pulse-dot"></div></div>
+                </div>
+            </div>
+
+            <div class="bento-box box-famous">
+                <div class="bento-label">Iconic Quintet</div>
+                <div id="famous-container">
+                    <div class="loading-container"><div class="pulse-dot"></div><div class="pulse-dot"></div></div>
+                </div>
+            </div>
+
+            <div style="grid-column: span 16; text-align: center; margin-top: 2rem;">
+                <button class="btn-action" onclick="window.location.reload()">Run Diagnostic Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class VibeTypeApp {
+            constructor() {
+                this.apiUrl = 'http://localhost:3000/api';
+                this.scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+                this.currentIndex = 0;
+                this.maxQuestions = 16;
+                this.traitSchedule = ['EI', 'EI', 'EI', 'EI', 'SN', 'SN', 'SN', 'SN', 'TF', 'TF', 'TF', 'TF', 'JP', 'JP', 'JP', 'JP'];
+                this.traitSchedule.sort(() => Math.random() - 0.5);
+            }
+
+            startQuiz() {
+                document.getElementById("welcome-view").classList.add("hidden");
+                document.getElementById("quiz-view").classList.remove("hidden");
+                this.generateNextQuestion();
+            }
+
+            async generateNextQuestion() {
+                const qContent = document.getElementById("question-content");
+                qContent.classList.add("hidden");
+                qContent.classList.remove("fade-in");
+                
+                document.getElementById("loading-indicator").classList.remove("hidden");
+                document.getElementById("current-q-index").innerText = this.currentIndex + 1;
+                document.getElementById("progress-fill").style.width = `${((this.currentIndex) / this.maxQuestions) * 100}%`;
+
+                const targetTraitPair = this.traitSchedule[this.currentIndex];
+
+                try {
+                    const response = await fetch(`${this.apiUrl}/generate-question`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ scores: this.scores, trait1: targetTraitPair[0], trait2: targetTraitPair[1] })
+                    });
+
+                    if (!response.ok) throw new Error("Server Unreachable");
+                    const questionData = await response.json();
+                    this.renderQuestion(questionData);
+                } catch (error) {
+                    console.error(error);
+                    document.getElementById("question-text").innerText = "Connection lost to the engine.";
+                    document.getElementById("loading-indicator").classList.add("hidden");
+                    qContent.classList.remove("hidden");
+                }
+            }
+
+            renderQuestion(qData) {
+                document.getElementById("loading-indicator").classList.add("hidden");
+                const qContent = document.getElementById("question-content");
+                qContent.classList.remove("hidden");
+                
+                void qContent.offsetWidth; 
+                qContent.classList.add("fade-in");
+                
+                document.getElementById("question-text").innerText = qData.text;
+
+                const container = document.getElementById("options-container");
+                container.innerHTML = "";
+                
+                qData.options.sort(() => Math.random() - 0.5).forEach((opt) => {
+                    const btn = document.createElement("button");
+                    btn.className = "btn";
+                    btn.innerText = opt.text;
+                    
+                    btn.onclick = (e) => {
+                        const allBtns = container.querySelectorAll('.btn');
+                        allBtns.forEach(b => b.disabled = true);
+                        e.target.classList.add("selected");
+                        this.handleAnswer(opt.trait);
+                    };
+                    
+                    container.appendChild(btn);
+                });
+            }
+
+            handleAnswer(selectedTrait) {
+                this.scores[selectedTrait]++;
+                this.currentIndex++;
+
+                if (this.currentIndex < this.maxQuestions) {
+                    this.generateNextQuestion();
+                } else {
+                    this.calculateAndGenerateResults();
+                }
+            }
+
+            async calculateAndGenerateResults() {
+                document.getElementById("quiz-view").classList.add("hidden");
+                document.getElementById("results-view").classList.remove("hidden");
+
+                let finalType = "";
+                finalType += (this.scores.E >= this.scores.I) ? "E" : "I";
+                finalType += (this.scores.S >= this.scores.N) ? "S" : "N";
+                finalType += (this.scores.T >= this.scores.F) ? "T" : "F";
+                finalType += (this.scores.J >= this.scores.P) ? "J" : "P";
+
+                document.getElementById("result-type").innerText = finalType;
+
+                const traits = [
+                    { a: "Extraversion", sA: this.scores.E, b: "Introversion", sB: this.scores.I, id: "bar-ei" },
+                    { a: "Sensing", sA: this.scores.S, b: "Intuition", sB: this.scores.N, id: "bar-sn" },
+                    { a: "Thinking", sA: this.scores.T, b: "Feeling", sB: this.scores.F, id: "bar-tf" },
+                    { a: "Judging", sA: this.scores.J, b: "Perceiving", sB: this.scores.P, id: "bar-jp" }
+                ];
+
+                let spectrumHTML = "";
+                traits.forEach(t => {
+                    const total = t.sA + t.sB || 1; 
+                    t.pctA = Math.round((t.sA / total) * 100);
+                    spectrumHTML += `
+                        <div class="spectrum-row">
+                            <div class="spectrum-labels"><span>${t.a} (${t.pctA}%)</span><span>${t.b} (${100 - t.pctA}%)</span></div>
+                            <div class="spectrum-bar-bg"><div id="${t.id}" class="spectrum-bar-fill"></div></div>
+                        </div>`;
+                });
+                
+                document.getElementById("spectrum-container").innerHTML = spectrumHTML;
+
+                setTimeout(() => {
+                    traits.forEach(t => { 
+                        const bar = document.getElementById(t.id);
+                        if(bar) bar.style.width = `${t.pctA}%`; 
+                    });
+                }, 200);
+
+                try {
+                    const response = await fetch(`${this.apiUrl}/generate-careers`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ type: finalType, scores: this.scores })
+                    });
+
+                    if (!response.ok) throw new Error("Data retrieval broken");
+                    const data = await response.json();
+
+                    document.getElementById("stats-guild").innerHTML = `<div class="bento-label">Temperament Guild</div><div class="stat-value">${data.stats?.guild || "Unknown"}</div>`;
+                    document.getElementById("stats-rarity").innerHTML = `<div class="bento-label">Global Rarity</div><div class="stat-value">${data.stats?.rarity || "Unknown"}</div>`;
+
+                    // Populate Careers with Shapes Images
+                    const careerContainer = document.getElementById("career-container");
+                    careerContainer.innerHTML = "";
+                    if(data.careers) {
+                        data.careers.forEach(c => {
+                            const imgUrl = `https://api.dicebear.com/8.x/shapes/svg?seed=${encodeURIComponent(c.name)}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
+                            careerContainer.innerHTML += `
+                                <div class="career-item fade-in">
+                                    <img src="${imgUrl}" alt="Job shape" class="career-img">
+                                    <div>
+                                        <div class="career-name">${c.name}</div>
+                                        <div class="career-reason">${c.reason}</div>
+                                    </div>
+                                </div>`;
+                        });
+                    }
+
+                    // Populate Famous with Avatar Images
+                    const famousContainer = document.getElementById("famous-container");
+                    famousContainer.innerHTML = "";
+                    if(data.famousPeople) {
+                        data.famousPeople.forEach(f => {
+                            const imgUrl = `https://api.dicebear.com/8.x/micah/svg?seed=${encodeURIComponent(f.name)}&backgroundColor=ffdfbf,ffd5dc,d1d4f9,c0aede,b6e3f4`;
+                            famousContainer.innerHTML += `
+                                <div class="famous-item fade-in">
+                                    <img src="${imgUrl}" alt="${f.name}" class="famous-img">
+                                    <div>
+                                        <span class="famous-name">${f.name}</span>
+                                        <span class="famous-field">${f.field}</span>
+                                        <div class="famous-note">${f.note}</div>
+                                    </div>
+                                </div>`;
+                        });
+                    }
+
+                } catch (error) {
+                    console.error(error);
+                    document.getElementById("career-container").innerHTML = "<p>Error loading strategic paths.</p>";
+                    document.getElementById("famous-container").innerHTML = "<p>Error loading historical archives.</p>";
+                }
+            }
+        }
+        
+        window.app = new VibeTypeApp();
+    </script>
+</body>
+</html>
